@@ -1,0 +1,127 @@
+name: Build OrangeFox fox_12.1 for Acer One 8 T4-82L
+
+on:
+  push:
+    branches:
+      - fox_12.1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ofox-t482l-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      GIT_AUTHOR_NAME: Recovery CI
+      GIT_AUTHOR_EMAIL: recovery-ci@users.noreply.github.com
+      GIT_COMMITTER_NAME: Recovery CI
+      GIT_COMMITTER_EMAIL: recovery-ci@users.noreply.github.com
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: user.name
+      GIT_CONFIG_VALUE_0: Recovery CI
+      GIT_CONFIG_KEY_1: user.email
+      GIT_CONFIG_VALUE_1: recovery-ci@users.noreply.github.com
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device-tree
+          persist-credentials: false
+
+      - name: Prepare build runner and free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          sudo docker image prune -af || true
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            git gnupg flex bison build-essential zip curl \
+            zlib1g-dev gcc-multilib g++-multilib libc6-dev-i386 lib32ncurses5-dev \
+            libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip \
+            fontconfig rsync python2 python3 ccache ca-certificates
+          mkdir -p "$HOME/bin" "$GITHUB_WORKSPACE/OrangeFox"
+          curl --fail --location --retry 3 https://storage.googleapis.com/git-repo-downloads/repo \
+            -o "$HOME/bin/repo"
+          chmod 755 "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          df -h .
+
+      - name: Fetch OrangeFox sync scripts
+        run: |
+          git clone --depth 1 https://gitlab.com/OrangeFox/sync.git sync
+          git -C sync fetch --depth 1 origin 73d4d94e0d1b11b9035dea72ee223d25b1fefa7c
+          git -C sync checkout --detach 73d4d94e0d1b11b9035dea72ee223d25b1fefa7c
+
+      - name: Sync OrangeFox fox_12.1
+        working-directory: sync
+        run: bash orangefox_sync.sh --branch 12.1 --path "$GITHUB_WORKSPACE/OrangeFox"
+
+      - name: Install Acer T4-82L device tree
+        run: |
+          mkdir -p OrangeFox/device/acer/t482l
+          rsync -a --exclude=.git --exclude=out device-tree/ OrangeFox/device/acer/t482l/
+
+      - name: Build OrangeFox recovery (bootimage)
+        run: |
+          set -eo pipefail
+          export FOX_BUILD_DEVICE=t482l
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          cd "$GITHUB_WORKSPACE/OrangeFox"
+          set +e
+          source build/envsetup.sh
+          lunch twrp_t482l-eng
+          rc=$?
+          set -e
+          [ "$rc" = 0 ] || exit "$rc"
+          m -j"$(nproc)" adbd bootimage 2>&1 | tee "$GITHUB_WORKSPACE/recovery-build.log"
+
+      - name: Verify built boot.img header v2 layout
+        run: |
+          python3 - << 'EOF'
+          import os, struct, glob
+          out_dir = os.path.join(os.environ['GITHUB_WORKSPACE'], 'OrangeFox/out/target/product/t482l')
+          for f in sorted(glob.glob(f"{out_dir}/boot.img") + glob.glob(f"{out_dir}/OrangeFox*")):
+              print(f"Found output: {os.path.basename(f)} ({os.path.getsize(f)} bytes)")
+          boot = open(f"{out_dir}/boot.img", 'rb').read()
+          assert boot[:8] == b'ANDROID!', "Invalid boot magic"
+          k_size, k_addr, r_size, r_addr, s_size, s_addr, tags_addr, page_size, h_ver, os_ver = struct.unpack('<10I', boot[8:48])
+          rec_dtbo_size, rec_dtbo_off, h_size, dtb_size, dtb_addr = struct.unpack('<IQIIQ', boot[1632:1660])
+          print(f"boot.img v{h_ver}: page={page_size} k_addr={hex(k_addr)} r_addr={hex(r_addr)} tags={hex(tags_addr)} dtb_addr={hex(dtb_addr)}")
+          print(f"  sizes: kernel={k_size} ramdisk={r_size} dtb={dtb_size} total={len(boot)}")
+          assert h_ver == 2, f"Expected v2, got v{h_ver}"
+          assert page_size == 2048
+          assert k_addr == 0x40080000
+          assert r_addr == 0x51b00000
+          assert dtb_addr == 0x47880000
+          assert dtb_size > 0
+          assert len(boot) <= 33554432, f"boot.img exceeds 32MiB partition: {len(boot)}"
+          print("boot.img header v2 layout VERIFIED 100%!")
+          EOF
+
+      - name: Upload OrangeFox recovery artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-R11.1-t482l-astryx
+          path: |
+            OrangeFox/out/target/product/t482l/boot.img
+            OrangeFox/out/target/product/t482l/OrangeFox*.img
+            OrangeFox/out/target/product/t482l/OrangeFox*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload build diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofox-t482l-build-logs
+          path: |
+            recovery-build.log
+            OrangeFox/out/error.log
+          if-no-files-found: ignore
