@@ -10,14 +10,8 @@ LOCAL_PATH := device/acer/t482l
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/recovery/root,recovery/root)
 
-# Enable updating of APEXes
-$(call inherit-product, $(SRC_TARGET_DIR)/product/updatable_apex.mk)
-
 # Enable Virtual A/B OTA
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
-
-# Installs developer gsi keys into ramdisk
-$(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 
 # API
 PRODUCT_SHIPPING_API_LEVEL := 30
@@ -32,9 +26,6 @@ PRODUCT_PACKAGES += \
     update_verifier \
     checkpoint_gc \
     otapreopt_script
-
-PRODUCT_PACKAGES_DEBUG += \
-    update_engine_client
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \

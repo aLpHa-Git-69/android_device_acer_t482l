@@ -22,18 +22,15 @@ fi
 
 if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_VANILLA_BUILD=1
-    export FOX_ENABLE_APP_MANAGER=1
+    export FOX_DISABLE_APP_MANAGER=1
+    export FOX_REMOVE_AAPT=1
+    export FOX_REMOVE_BASH=1
+    export FOX_DELETE_AROMAFM=1
+    export FOX_DELETE_INITD_ADDON=1
     export FOX_VIRTUAL_AB_DEVICE=1
     export FOX_RECOVERY_BOOT_PARTITION="/dev/block/by-name/boot"
     export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
     export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
-    export FOX_USE_BASH_SHELL=1
-    export FOX_ASH_IS_BASH=1
-    export FOX_USE_TAR_BINARY=1
-    export FOX_USE_SED_BINARY=1
-    export FOX_USE_XZ_UTILS=1
-    export FOX_USE_NANO_EDITOR=1
-    export FOX_DELETE_AROMAFM=1
     export FOX_BUGGED_AOSP_ARB_WORKAROUND="1616300800"
 
     # Screen settings (800x1280 8-inch tablet, no notch)
