@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Stage Beanpod TEE, Keymaster 4.1, and Gatekeeper 1.0 from vendor logical partition
+# Stage Beanpod TEE, Keymaster 4.1, Gatekeeper 1.0, and BootControl 1.2 from vendor
 # into recovery RAM rootfs before decryption starts (keeps boot.img blob-free and under 32 MiB).
 
 set -u
@@ -14,6 +14,12 @@ done
 [ -e /dev/isee_tee0 ] && chmod 0666 /dev/isee_tee0
 
 resetprop ro.hardware.gatekeeper beanpod
+
+# Wait briefly if recovery temporarily mounted /vendor read-only while parsing fstab
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    grep -q ' /vendor ' /proc/mounts || break
+    sleep 0.2
+done
 
 # Wait briefly for super logical partition mapper to expose vendor
 VENDOR_BLK=""
@@ -33,7 +39,7 @@ if [ -z "$VENDOR_BLK" ]; then
 fi
 
 mkdir -p /mnt/vendor_ro /vendor/bin/hw /vendor/lib64/hw
-if ! mountpoint -q /mnt/vendor_ro 2>/dev/null; then
+if ! grep -q ' /mnt/vendor_ro ' /proc/mounts; then
     mount -t ext4 -o ro "$VENDOR_BLK" /mnt/vendor_ro 2>/dev/null || exit 0
 fi
 
@@ -44,12 +50,17 @@ ln -sfn /mnt/vendor_ro/thh /vendor/thh
 cp -f /mnt/vendor_ro/bin/teei_daemon /vendor/bin/ 2>/dev/null
 cp -f /mnt/vendor_ro/bin/hw/android.hardware.keymaster@4.1-service.beanpod /vendor/bin/hw/ 2>/dev/null
 cp -f /mnt/vendor_ro/bin/hw/android.hardware.gatekeeper@1.0-service /vendor/bin/hw/ 2>/dev/null
-chmod 0755 /vendor/bin/teei_daemon /vendor/bin/hw/android.hardware.keymaster@4.1-service.beanpod /vendor/bin/hw/android.hardware.gatekeeper@1.0-service 2>/dev/null
+cp -f /mnt/vendor_ro/bin/hw/android.hardware.boot@1.2-service /vendor/bin/hw/ 2>/dev/null
+chmod 0755 /vendor/bin/teei_daemon \
+    /vendor/bin/hw/android.hardware.keymaster@4.1-service.beanpod \
+    /vendor/bin/hw/android.hardware.gatekeeper@1.0-service \
+    /vendor/bin/hw/android.hardware.boot@1.2-service 2>/dev/null
 
 for lib in \
     libteei_daemon_vfs.so \
     libTEECommon.so \
     libimsg_log.so \
+    libmtk_bsg.so \
     libkeymaster4.so \
     libkeymaster41.so \
     libkeymaster4support.so \
@@ -60,6 +71,9 @@ for lib in \
     libsoft_attestation_cert.so \
     libcppbor_external.so \
     libcppcose_rkp.so \
+    android.hardware.boot@1.0.so \
+    android.hardware.boot@1.1.so \
+    android.hardware.boot@1.2.so \
     android.hardware.gatekeeper@1.0.so \
     android.hardware.keymaster@3.0.so \
     android.hardware.keymaster@4.0.so \
@@ -67,7 +81,10 @@ for lib in \
     [ -f "/mnt/vendor_ro/lib64/$lib" ] && cp -f "/mnt/vendor_ro/lib64/$lib" /vendor/lib64/
 done
 
-for hwlib in android.hardware.gatekeeper@1.0-impl.so gatekeeper.beanpod.so; do
+for hwlib in \
+    android.hardware.boot@1.0-impl-1.2-mtkimpl.so \
+    android.hardware.gatekeeper@1.0-impl.so \
+    gatekeeper.beanpod.so; do
     [ -f "/mnt/vendor_ro/lib64/hw/$hwlib" ] && cp -f "/mnt/vendor_ro/lib64/hw/$hwlib" /vendor/lib64/hw/
 done
 

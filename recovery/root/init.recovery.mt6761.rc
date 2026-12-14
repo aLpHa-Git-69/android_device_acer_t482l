@@ -2,6 +2,7 @@ on early-init
     write /sys/module/musb_hdrc/parameters/kernel_init_done 1
 
 on init
+    install_keyring
     setprop sys.usb.configfs 1
     setprop sys.usb.ffs.aio_compat 0
     setprop sys.usb.controller "musb-hdrc"
@@ -77,11 +78,28 @@ service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-ser
     disabled
     seclabel u:r:recovery:s0
 
+service vendor.boot-hal-1-2 /vendor/bin/hw/android.hardware.boot@1.2-service
+    interface android.hardware.boot@1.0::IBootControl default
+    interface android.hardware.boot@1.1::IBootControl default
+    interface android.hardware.boot@1.2::IBootControl default
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:ro.crypto.state=encrypted
+    setprop crypto.ready 1
+
 on property:crypto.ready=1
     exec_start prepdecrypt
     start vendor.teei_daemon
+    start vendor.boot-hal-1-2
+
+on property:vendor.soter.teei.init=INIT_OK
     start vendor.keymaster-4-1-beanpod
     start vendor.gatekeeper-1-0
+    start keystore2
 
 on property:twrp.all.users.decrypted=true
     stop vendor.keymaster-4-1-beanpod
