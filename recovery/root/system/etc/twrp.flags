@@ -3,6 +3,8 @@
 
 # Boot & Verified Boot
 /boot               emmc        /dev/block/by-name/boot                         flags=display="Boot";backup=1;flashimg=1;slotselect
+/init_boot          emmc        /dev/block/by-name/init_boot                    flags=display="Init Boot";backup=1;flashimg=1;slotselect
+/vendor_boot        emmc        /dev/block/by-name/vendor_boot                  flags=display="Vendor Boot";backup=1;flashimg=1;slotselect
 /dtbo               emmc        /dev/block/by-name/dtbo                         flags=display="DTBO";backup=1;flashimg=1;slotselect
 /vbmeta             emmc        /dev/block/by-name/vbmeta                       flags=display="VBMeta";backup=1;flashimg=1;slotselect
 /vbmeta_system      emmc        /dev/block/by-name/vbmeta_system                flags=display="VBMeta System";backup=1;flashimg=1;slotselect

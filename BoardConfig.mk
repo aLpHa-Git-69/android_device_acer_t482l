@@ -16,7 +16,6 @@ AB_OTA_PARTITIONS += \
     boot \
     dtbo \
     system \
-    system_ext \
     product \
     vendor \
     vbmeta \
@@ -83,7 +82,6 @@ BOARD_SUPER_PARTITION_SIZE := 5368709120
 BOARD_SUPER_PARTITION_GROUPS := main
 BOARD_MAIN_PARTITION_LIST := \
     system \
-    system_ext \
     product \
     vendor
 BOARD_MAIN_SIZE := 5364514816
