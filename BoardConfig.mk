@@ -58,6 +58,8 @@ BOARD_RAMDISK_OFFSET := 0x51b00000
 BOARD_KERNEL_TAGS_OFFSET := 0x47880000
 BOARD_DTB_OFFSET := 0x47880000
 BOARD_RAMDISK_USE_LZ4 := false
+BOARD_RAMDISK_USE_LZMA := true
+LZMA_RAMDISK_TARGETS := boot,recovery
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2 buildvariant=user androidboot.selinux=permissive
 
@@ -127,9 +129,11 @@ TARGET_USES_MKE2FS := true
 TW_NO_FASTBOOT_BOOT := true
 TW_FRAMERATE := 60
 
-# Stage 1: Bootable recovery first (FBE decryption in stage 2)
-TW_INCLUDE_CRYPTO := false
-TW_INCLUDE_CRYPTO_FBE := false
+# FBE v2 + Metadata Decryption (Beanpod Keymaster 4.1 + Gatekeeper 1.0)
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
+TW_USE_FSCRYPT_POLICY := 2
 
 # Debug
 TWRP_INCLUDE_LOGCAT := true

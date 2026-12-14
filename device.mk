@@ -42,3 +42,7 @@ AB_OTA_POSTINSTALL_CONFIG += \
 # Fastbootd
 PRODUCT_PACKAGES += \
     fastbootd
+
+# Beanpod Gatekeeper HAL property
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.hardware.gatekeeper=beanpod

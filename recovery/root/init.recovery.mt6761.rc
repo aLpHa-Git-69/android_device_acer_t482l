@@ -5,6 +5,7 @@ on init
     setprop sys.usb.configfs 1
     setprop sys.usb.ffs.aio_compat 0
     setprop sys.usb.controller "musb-hdrc"
+    setprop ro.hardware.gatekeeper "beanpod"
 
 on fs
     write /sys/class/leds/lcd-backlight/brightness 180
@@ -16,3 +17,80 @@ on post-fs
     symlink /dev/block/mmcblk0boot0 /dev/block/platform/bootdevice/by-name/preloader_a
     symlink /dev/block/mmcblk0boot1 /dev/block/platform/bootdevice/by-name/preloader_b
     mkdir /config/usb_gadget/g1/functions/mtp.gs0
+
+service prepdecrypt /system/bin/prepdecrypt.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service cleanupdecrypt /system/bin/cleanupdecrypt.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service vendor.teei_daemon /vendor/bin/teei_daemon \
+    -r 020b0000000000000000000000000000 \
+    -r 020f0000000000000000000000000000 \
+    -r 06090000000000000000000000000000 \
+    -r 05120000000000000000000000000000 \
+    -r 40188311faf343488db888ad39496f9a \
+    -r 07060000000000000000000000007169 \
+    -r 4be4f7dc1f2c11e5b5f7727283247c7f \
+    -r 9073f03a9618383bb1856eb3f990babd \
+    -r 08050000000000000000000000003419 \
+    -r 5020170115e016302017012521300000 \
+    -r 0f5eed3c3b5a47afacca69a84bf0efad \
+    -r 07407000000000000000000000000000 \
+    -r 05160000000000000000000000000000 \
+    -r 91dba524a6e24909acc48abd7163121a \
+    -r 08070000000000000000000000008270 \
+    -r 09080000000000000000000000009381 \
+    -t 08030000000000000000000000000000 \
+    -t 85f630e0f0964c5fa2cc268ce04e3da3 \
+    -t 98fb95bcb4bf42d26473eae48690d7ea \
+    -t 7b66512021214487ba710a51d7ea78fe \
+    -t 09010000000000000000000000000000
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.keymaster-4-1-beanpod /vendor/bin/hw/android.hardware.keymaster@4.1-service.beanpod
+    interface android.hardware.keymaster@4.0::IKeymasterDevice default
+    interface android.hardware.keymaster@4.1::IKeymasterDevice default
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:crypto.ready=1
+    exec_start prepdecrypt
+    start vendor.teei_daemon
+    start vendor.keymaster-4-1-beanpod
+    start vendor.gatekeeper-1-0
+
+on property:twrp.all.users.decrypted=true
+    stop vendor.keymaster-4-1-beanpod
+    stop vendor.gatekeeper-1-0
+    stop vendor.teei_daemon
+    exec_start cleanupdecrypt
+
+on property:crypto.ready=0
+    stop vendor.keymaster-4-1-beanpod
+    stop vendor.gatekeeper-1-0
+    stop vendor.teei_daemon
+    exec_start cleanupdecrypt
