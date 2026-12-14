@@ -73,10 +73,10 @@ jobs:
       - name: Cache ccache
         uses: actions/cache@v4
         with:
-          path: ~/.ccache
-          key: ccache-ofox-t482l-v1-${{ github.run_id }}
+          path: OrangeFox/out/.ccache
+          key: ccache-ofox-t482l-v2-${{ github.run_id }}
           restore-keys: |
-            ccache-ofox-t482l-v1-
+            ccache-ofox-t482l-v2-
 
       - name: Build OrangeFox recovery (bootimage)
         run: |
@@ -86,12 +86,14 @@ jobs:
           export LC_ALL=C
           export USE_CCACHE=1
           export CCACHE_EXEC=/usr/bin/ccache
-          export CCACHE_DIR="$HOME/.ccache"
+          export CCACHE_DIR="$GITHUB_WORKSPACE/OrangeFox/out/.ccache"
+          export CCACHE_TEMPDIR="$CCACHE_DIR/tmp"
           export CCACHE_COMPRESS=1
           export CCACHE_MAXSIZE="4G"
           export CCACHE_NOHASHDIR=1
           export CCACHE_BASEDIR="$GITHUB_WORKSPACE/OrangeFox"
           export CCACHE_SLOPPINESS="file_macro,time_macros,include_file_mtime,include_file_ctime"
+          mkdir -p "$CCACHE_TEMPDIR"
           ccache -M 4G
           ccache -z
           cd "$GITHUB_WORKSPACE/OrangeFox"
