@@ -33,14 +33,17 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
     export FOX_BUGGED_AOSP_ARB_WORKAROUND="1616300800"
 
-    # Screen settings (800x1280 8-inch tablet, no notch)
-    export OF_SCREEN_H=1280
-    export OF_STATUS_H=48
-    export OF_STATUS_INDENT_LEFT=16
-    export OF_STATUS_INDENT_RIGHT=16
+    # Screen settings (800x1280 8-inch 16:10 tablet, no notch)
+    # OrangeFox R12.1 targets 1080x1920 minimum; OF_SCREEN_H=1920 keeps splash,
+    # lockscreen, navbar, and list heights properly aligned on 800x1280.
+    export OF_SCREEN_H=1920
+    export OF_STATUS_H=72
+    export OF_STATUS_INDENT_LEFT=32
+    export OF_STATUS_INDENT_RIGHT=32
     export OF_HIDE_NOTCH=0
     export OF_CLOCK_POS=1
     export OF_ALLOW_DISABLE_NAVBAR=0
+    export OF_FLASHLIGHT_ENABLE=0
 
     # Asserts
     export FOX_TARGET_DEVICES="t482l,AcerOne8T4-82L,AcerOne8T4-82Lxiii,tb8766p1_64_bsp"

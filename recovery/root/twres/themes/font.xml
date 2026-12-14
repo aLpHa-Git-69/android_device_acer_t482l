@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<recovery>
+	<resources>
+		<font name="status" filename="GoogleSans-Medium.ttf" size="31"/>
+		<font name="bigfont" filename="Roboto-Medium.ttf" size="37"/>
+		<font name="body1" filename="Roboto-Regular.ttf" size="33"/>
+		<font name="body2" filename="Roboto-Medium.ttf" size="33"/>
+		<font name="subhead" filename="Roboto-Regular.ttf" size="41"/>
+		<font name="title" filename="Roboto-Medium.ttf" size="47"/>
+		<font name="mainbutton" filename="Roboto-Regular.ttf" size="50"/>
+		<font name="button" filename="Roboto-Medium.ttf" size="32"/>
+		<font name="menu" filename="Roboto-Medium.ttf" size="34"/>
+		<font name="input_fail" filename="Roboto-Medium.ttf" size="25"/>
+		<font name="splash" filename="Roboto-Medium.ttf" size="37"/>
+
+		<font name="font_l" filename="Roboto-Medium.ttf" size="41"/>
+		<font name="font_m" filename="Roboto-Medium.ttf" size="33"/>
+		<font name="font_s" filename="Roboto-Medium.ttf" size="28"/>
+		<font name="font_b" filename="Roboto-Medium.ttf" size="156"/>
+
+		<font name="keylabel" filename="Roboto-Regular.ttf" size="50"/>
+		<font name="keylabel-bold" filename="Roboto-Medium.ttf" size="36"/>
+		<font name="keylabel-num" filename="Roboto-Regular.ttf" size="56"/>
+		<font name="keylabel-small" filename="Roboto-Regular.ttf" size="36"/>
+		<font name="keylabel-longpress" filename="Roboto-Regular.ttf" size="25"/>
+
+		<font name="Secondary" filename="GoogleSans-Medium.ttf" size="33"/>
+		<font name="Secondary-navbar" filename="GoogleSans-Medium.ttf" size="28"/>
+		<font name="Secondary-title" filename="GoogleSans-Medium.ttf" size="45"/>
+		<font name="caption" filename="GoogleSans-Medium.ttf" size="28"/>
+
+		<font name="clock" filename="GoogleSans-Regular.ttf" size="164"/>
+		<font name="info" filename="GoogleSans-Medium.ttf" size="39"/>
+	</resources>
+
+	<variables>
+		<variable name="theme_font" value="InterDisplay"/>
+		<variable name="theme_sec_font" value="InterDisplay"/>
+		<variable name="theme_font_size" value="s"/>
+		<variable name="theme_font_weight" value="2"/>
+	</variables>
+</recovery>

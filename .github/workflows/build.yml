@@ -65,6 +65,10 @@ jobs:
         run: |
           mkdir -p OrangeFox/device/acer/t482l
           rsync -a --exclude=.git --exclude=out device-tree/ OrangeFox/device/acer/t482l/
+          # Apply tablet-scaled default font.xml to OrangeFox theme sources so it is not overwritten during build
+          for f in $(find OrangeFox/bootable/recovery/gui/theme -name font.xml 2>/dev/null); do
+            cp -f device-tree/recovery/root/twres/themes/font.xml "$f"
+          done
 
       - name: Build OrangeFox recovery (bootimage)
         run: |
