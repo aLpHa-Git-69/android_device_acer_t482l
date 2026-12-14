@@ -19,6 +19,9 @@ on post-fs
     symlink /dev/block/mmcblk0boot1 /dev/block/platform/bootdevice/by-name/preloader_b
     mkdir /config/usb_gadget/g1/functions/mtp.gs0
 
+on boot
+    start health-hal-2-1
+
 service prepdecrypt /system/bin/prepdecrypt.sh
     user root
     group root
