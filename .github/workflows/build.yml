@@ -70,12 +70,30 @@ jobs:
             cp -f device-tree/recovery/root/twres/themes/font.xml "$f"
           done
 
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-ofox-t482l-v1-${{ github.run_id }}
+          restore-keys: |
+            ccache-ofox-t482l-v1-
+
       - name: Build OrangeFox recovery (bootimage)
         run: |
           set -eo pipefail
           export FOX_BUILD_DEVICE=t482l
           export ALLOW_MISSING_DEPENDENCIES=true
           export LC_ALL=C
+          export USE_CCACHE=1
+          export CCACHE_EXEC=/usr/bin/ccache
+          export CCACHE_DIR="$HOME/.ccache"
+          export CCACHE_COMPRESS=1
+          export CCACHE_MAXSIZE="4G"
+          export CCACHE_NOHASHDIR=1
+          export CCACHE_BASEDIR="$GITHUB_WORKSPACE/OrangeFox"
+          export CCACHE_SLOPPINESS="file_macro,time_macros,include_file_mtime,include_file_ctime"
+          ccache -M 4G
+          ccache -z
           cd "$GITHUB_WORKSPACE/OrangeFox"
           set +e
           source build/envsetup.sh
@@ -83,7 +101,10 @@ jobs:
           rc=$?
           set -e
           [ "$rc" = 0 ] || exit "$rc"
-          m -j"$(nproc)" adbd bootimage 2>&1 | tee "$GITHUB_WORKSPACE/recovery-build.log"
+          JOBS=$(( $(nproc) + 2 ))
+          m -j"$JOBS" adbd bootimage 2>&1 | tee "$GITHUB_WORKSPACE/recovery-build.log"
+          echo "=== ccache stats ==="
+          ccache -s
 
       - name: Verify built boot.img header v2 layout
         run: |
